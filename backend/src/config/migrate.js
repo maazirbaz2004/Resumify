@@ -159,10 +159,10 @@ async function migrate() {
       [adminHash]
     );
 
-    console.log("[MIGRATE] ✅ All tables created successfully!");
-    console.log("[MIGRATE] 🔑 Admin: admin@resumify.com / admin123");
+    console.log("[MIGRATE]  All tables created successfully!");
+    console.log("[MIGRATE]  Admin: admin@resumify.com / admin123");
   } catch (err) {
-    console.error("[MIGRATE] ❌ Migration failed:", err.message);
+    console.error("[MIGRATE]  Migration failed:", err.message);
   } finally {
     await pool.end();
   }

@@ -2,7 +2,7 @@
  * Resumify API service — centralized HTTP client for all backend calls.
  */
 
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
 
 // ── Token management ──
 export function getToken(): string | null {
