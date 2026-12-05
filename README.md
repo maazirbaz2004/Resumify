@@ -27,19 +27,38 @@ Resumify is a full-stack, AI-powered recruitment platform designed to bridge the
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** React, TypeScript, Tailwind CSS, Vite, Framer Motion, Recharts
-- **Backend:** Node.js, Express, PostgreSQL
-- **AI Engine:** Python, FastAPI, SpaCy, Scikit-Learn, PyPDF2
-- **Authentication:** JWT, bcryptjs
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS v4, React Router, Radix UI, Motion, Recharts
+- **Backend:** Node.js, Express, PostgreSQL (`pg`), Multer
+- **AI Engine:** Python, FastAPI, Uvicorn, Sentence-Transformers (`all-MiniLM-L6-v2`), PyTorch, Scikit-Learn, NLTK, PyPDF2, python-docx
+- **Authentication & Security:** JWT, bcryptjs, Role-Based Access Control (RBAC)
+
+---
+
+## 🏗️ Architecture & API Overview
+
+```text
+React (Vite) Frontend (:5173)
+  │  /api/auth · /api/candidate · /api/recruiter · /api/admin
+  ▼
+Node.js / Express Backend (:5000) ──► PostgreSQL (resumify)
+  │  /api/ai/*
+  ▼
+Python FastAPI AI Service (:8000) ──► Sentence-Transformers (all-MiniLM-L6-v2) + Scikit-Learn Classifier
+```
+
+Key AI service endpoints (`/api/ai/*`):
+- **Candidate:** `POST /parse-resume` (PDF/DOCX), `POST /analyze-resume`, `POST /skill-gap`, `POST /ats-check`, `POST /career-path`
+- **Recruiter:** `POST /parse-jd`, `POST /rank-candidates`, `POST /candidate-match`, `POST /interview-questions`
+- **Health:** `GET /health`
 
 ---
 
 ## 📦 Project Structure
 
-```
-├── ai-resume-analyzer/   # Python FastAPI service for AI processing
-├── backend/              # Node.js/Express server & PostgreSQL queries
-├── frontend/             # React (Vite) client
+```text
+├── ai-resume-analyzer/   # Python FastAPI AI service (embeddings, classifier, PDF/DOCX parsing) & cached models
+├── backend/              # Node.js/Express REST API, JWT/RBAC middleware & PostgreSQL migrations
+├── frontend/             # React (Vite + TypeScript) client for Candidate, Recruiter & Admin portals
 └── README.md
 ```
 
@@ -60,29 +79,29 @@ python -m venv .venv
 # Mac/Linux: source .venv/bin/activate
 
 pip install -r requirements.txt
-python -m spacy download en_core_web_md
-uvicorn api.main:app --reload
+uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 ```
-*Runs on `http://localhost:8000`*
+*Runs on `http://localhost:8000` (downloads `all-MiniLM-L6-v2` on first run if not cached; pre-trained classifier artifacts are included in `ai-resume-analyzer/model_cache/`).*
 
 ### 3. Backend Setup (Terminal 2)
 ```bash
 cd backend
 npm install
-
-# Create the .env file
-echo "PORT=5000" > .env
-echo "DB_USER=postgres" >> .env
-echo "DB_PASSWORD=postgres" >> .env
-echo "DB_HOST=localhost" >> .env
-echo "DB_PORT=5432" >> .env
-echo "DB_NAME=resumify" >> .env
-echo "JWT_SECRET=supersecret123" >> .env
-echo "AI_SERVICE_URL=http://localhost:8000" >> .env
-
-# Run database migrations (This creates tables and the default Admin account)
+```
+Create a `backend/.env` file (alternatively, set `DATABASE_URL` for hosted PostgreSQL):
+```dotenv
+PORT=5000
+DB_USER=postgres
+DB_PASSWORD=postgres
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=resumify
+JWT_SECRET=supersecret123
+AI_SERVICE_URL=http://localhost:8000
+```
+Then run database migrations (creates all tables and seeds the default Admin account) and start the server:
+```bash
 npm run db:migrate
-
 npm run dev
 ```
 *Runs on `http://localhost:5000`*
